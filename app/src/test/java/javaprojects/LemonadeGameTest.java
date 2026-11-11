@@ -3,7 +3,6 @@ package javaprojects;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
 
 public class LemonadeGameTest {
@@ -86,10 +85,12 @@ public class LemonadeGameTest {
     }
 
     @Test
-    public void testNoStartingRecipe() {
+    public void testStartingRecipe() {
         LemonadeGame game = new LemonadeGame();
 
-        assertNull(game.getRecipe());
+        assertEquals(0, game.getRecipe().getLemons());
+        assertEquals(0, game.getRecipe().getSugar());
+        assertEquals(8.0, game.getRecipe().getWater(), 0.001);
     }
 
     @Test
@@ -111,19 +112,21 @@ public class LemonadeGameTest {
         assertFalse(game.setRecipe(4, -2, 6));
         assertFalse(game.setRecipe(4, 2, -6));
 
-        assertNull(game.getRecipe());
+        assertEquals(0, game.getRecipe().getLemons());
+        assertEquals(0, game.getRecipe().getSugar());
+        assertEquals(8.0, game.getRecipe().getWater(), 0.001);
     }
 
     @Test
     public void testChangeRecipe() {
         LemonadeGame game = new LemonadeGame();
 
-        game.setRecipe(4, 2, 6);
-        game.setRecipe(6, 3, 8);
+        assertTrue(game.setRecipe(4, 2, 5));
+        assertTrue(game.setRecipe(6, 3, 4));
 
         assertEquals(6, game.getRecipe().getLemons());
         assertEquals(3, game.getRecipe().getSugar());
-        assertEquals(8, game.getRecipe().getWater());
+        assertEquals(5.0, game.getRecipe().getWater(), 0.001);
     }
     
     @Test
@@ -178,11 +181,14 @@ public class LemonadeGameTest {
     }
 
     @Test
-    public void testMakeLemonadeWithoutRecipe() {
+    public void testMakeLemonadeWithStartingRecipe() {
         LemonadeGame game = new LemonadeGame();
 
-        assertFalse(game.makeLemonade(1));
-        assertEquals(0, game.getLemonadeCups());
+        assertEquals(0, game.getRecipe().getLemons());
+        assertEquals(0, game.getRecipe().getSugar());
+        assertEquals(8.0, game.getRecipe().getWater(), 0.001);
+        assertTrue(game.makeLemonade(1));
+        assertEquals(8, game.getLemonadeCups());
     }
 
     @Test
@@ -415,4 +421,113 @@ public class LemonadeGameTest {
                      game.getMoney(), 0.001);
     }
 
+    //Portfolio 2:Realistic Volumes
+
+    @Test
+    public void testRecipeAutomaticallyAddsWater() {
+        LemonadeGame game = new LemonadeGame();
+
+        assertTrue(game.setRecipe(4, 2, 5));
+
+        assertEquals(4, game.getRecipe().getLemons());
+        assertEquals(2, game.getRecipe().getSugar());
+        assertEquals(6.0, game.getRecipe().getWater(), 0.001);
+    }
+
+    @Test
+    public void testRecipeExactlyEightCups() {
+        LemonadeGame game = new LemonadeGame();
+
+        assertTrue(game.setRecipe(4, 2, 6));
+
+        assertEquals(6.0, game.getRecipe().getWater(), 0.001);
+    }
+
+    @Test
+    public void testRecipeOverEightCupsRejected() {
+        LemonadeGame game = new LemonadeGame();
+
+        assertTrue(game.setRecipe(4, 2, 5));
+
+        assertFalse(game.setRecipe(8, 4, 6));
+
+        assertEquals(4, game.getRecipe().getLemons());
+        assertEquals(2, game.getRecipe().getSugar());
+        assertEquals(6.0, game.getRecipe().getWater(), 0.001);
+    }
+
+    //Portfolio 2: Fluctuating Prices
+    @Test
+    public void testStartingIngredientPrices() {
+        LemonadeGame game = new LemonadeGame();
+
+        assertEquals(1.00, game.getLemonPrice(), 0.001);
+        assertEquals(0.50, game.getSugarPrice(), 0.001);
+    }
+
+    @Test
+    public void testLemonPriceFluctuation() {
+        LemonadeGame game = new LemonadeGame();
+
+        double previousPrice = game.getLemonPrice();
+
+        game.updatePrices();
+
+        double newPrice = game.getLemonPrice();
+
+        assertTrue(newPrice >= previousPrice * 0.95);
+        assertTrue(newPrice <= previousPrice * 1.05);
+    }
+
+    @Test
+    public void testSugarPriceFluctuation() {
+        LemonadeGame game = new LemonadeGame();
+
+        double previousPrice = game.getSugarPrice();
+
+        game.updatePrices();
+
+        double newPrice = game.getSugarPrice();
+
+        assertTrue(newPrice >= previousPrice * 0.95);
+        assertTrue(newPrice <= previousPrice * 1.05);
+    }
+
+    @Test
+    public void testPricesChangeFromPreviousDay() {
+        LemonadeGame game = new LemonadeGame();
+
+        for (int day = 1; day <= 10; day++) {
+
+            double previousLemonPrice = game.getLemonPrice();
+            double previousSugarPrice = game.getSugarPrice();
+
+            game.updatePrices();
+
+            assertTrue(game.getLemonPrice() >= previousLemonPrice * 0.95);
+            assertTrue(game.getLemonPrice() <= previousLemonPrice * 1.05);
+
+            assertTrue(game.getSugarPrice() >= previousSugarPrice * 0.95);
+            assertTrue(game.getSugarPrice() <= previousSugarPrice * 1.05);
+        }
+    }
+
+    @Test
+    public void testBuyingIngredientsWithFluctuatingPrices() {
+        LemonadeGame game = new LemonadeGame();
+
+        game.updatePrices();
+
+        double lemonPrice = game.getLemonPrice();
+        double sugarPrice = game.getSugarPrice();
+
+        double startingMoney = game.getMoney();
+
+        assertTrue(game.buyLemons(5));
+        assertTrue(game.buySugar(4));
+
+        double expectedMoney = startingMoney - (5 * lemonPrice) - (4 * sugarPrice);
+        
+        assertEquals(expectedMoney, game.getMoney(), 0.001);
+    }
 }

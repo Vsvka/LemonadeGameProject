@@ -35,6 +35,33 @@ public class App {
             System.out.printf("Current money: $%.2f%n", game.getMoney());
             System.out.printf("Net worth: $%.2f%n", game.getNetWorth());
 
+            //Portfolio 2: Fluctuating Prices
+            if (day > 1) {
+
+            double previousLemonPrice = game.getLemonPrice();
+            double previousSugarPrice = game.getSugarPrice();
+
+            game.updatePrices();
+
+            double lemonPercentChange = (game.getLemonPrice() - previousLemonPrice) / previousLemonPrice * 100;
+
+            double sugarPercentChange = (game.getSugarPrice() - previousSugarPrice) / previousSugarPrice * 100;
+
+            String lemonDirection = lemonPercentChange > 0 ? "increased" : lemonPercentChange < 0 ? "decreased" : "unchanged";
+
+            String sugarDirection = sugarPercentChange > 0 ? "increased" : sugarPercentChange < 0 ? "decreased" : "unchanged";
+
+            
+            System.out.printf("Today's lemon price: $%.2f (%s by %.2f%%)%n", game.getLemonPrice(), lemonDirection, Math.abs(lemonPercentChange));
+
+            System.out.printf("Today's sugar price: $%.2f (%s by %.2f%%)%n", game.getSugarPrice(), sugarDirection, Math.abs(sugarPercentChange));
+
+            } else {
+                System.out.printf("Today's lemon price: $%.2f%n", game.getLemonPrice());
+                System.out.printf("Today's sugar price: $%.2f%n", game.getSugarPrice());
+            }
+            //^^^^^^^
+            
             while (preparing && running) {
             
 

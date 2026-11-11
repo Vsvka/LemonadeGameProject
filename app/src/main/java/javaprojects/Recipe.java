@@ -4,9 +4,9 @@ public class Recipe {
 
     private int lemons;
     private int sugar;
-    private int water;
+    private double water;
 
-    public Recipe(int lemons, int sugar, int water) {
+    public Recipe(int lemons, int sugar, double water) {
         this.lemons = lemons;
         this.sugar = sugar;
         this.water = water;
@@ -20,7 +20,7 @@ public class Recipe {
         return sugar;
     }
 
-    public int getWater() {
+    public double getWater() {
         return water;
     }
     

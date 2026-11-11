@@ -11,6 +11,8 @@ public class LemonadeGame {
     private double price;
     private int lemonadeCups;
     private int customerCount;
+    private double lemonPrice = 1.00;
+    private double sugarPrice = 0.50;
 
     //Porftolio 2: Rent
     private static final double dailyRent = 20.0;
@@ -23,7 +25,9 @@ public class LemonadeGame {
         money = 100.0;
         lemons = 0;
         sugar = 0;
-        recipe = null;
+        //Portfolio 2:Realistic Volumes addon
+        recipe = new Recipe(0, 0, 8.0);
+
         price = 0.0;
         lemonadeCups = 0;
     }
@@ -56,6 +60,16 @@ public class LemonadeGame {
         return customerCount;
     }
 
+    //Portfolio 2: Fluctuating Prices
+    public double getLemonPrice() {
+        return lemonPrice;
+    }
+
+    public double getSugarPrice() {
+        return sugarPrice;
+    }
+    //^^^^^^^
+
     //Portfolio 2: Rent
     public double getNetWorth() {
 
@@ -63,8 +77,8 @@ public class LemonadeGame {
         double sugarValue = sugar * 0.50;
 
         return money + lemonValue + sugarValue;
-
     }
+    //^^^^^^^
 
     //Portfolio 2: Rent
     public boolean payRent() {
@@ -80,6 +94,7 @@ public class LemonadeGame {
 
         return !gameOver;
     }
+    //^^^^^^^
 
     //Portfolio 2: Rent
     public boolean checkGameOver() {
@@ -94,15 +109,28 @@ public class LemonadeGame {
         price = newPrice;
         return true;
     }
+    //^^^^^^^
 
+    //Portfolio 2:Realistic volumes update
     public boolean setRecipe(int lemons, int sugar, int water) {
         if (lemons < 0 || sugar < 0 || water < 0) {
             return false;
         }
 
-        recipe = new Recipe(lemons, sugar, water);
+        double totalVolume = lemons * 0.25 + sugar * 0.5 + water;
+
+        if (totalVolume > 8.0) {
+            return false;
+        }
+
+        double additionalWater = 8.0 - totalVolume;
+        double finalWater = water + additionalWater;
+
+        recipe = new Recipe(lemons, sugar, finalWater);
+
         return true;
     }
+    //^^^^^^^
 
     public boolean makeLemonade(int pitchers) {
 
@@ -157,7 +185,7 @@ public class LemonadeGame {
 
     public boolean buyLemons(int amount) {
 
-        double cost = amount * 1.0;
+        double cost = amount * lemonPrice;
 
         if (amount <= 0 || cost > money) {
             return false;
@@ -171,7 +199,7 @@ public class LemonadeGame {
     }
 
     public boolean buySugar(int amount) {
-        double cost = amount * 0.50;
+        double cost = amount * sugarPrice;
 
         if (amount <= 0 || cost > money) {
             return false;
@@ -183,5 +211,17 @@ public class LemonadeGame {
         return true;
     }
 
+    //Portfolio 2: Fluctuating Prices
+    public void updatePrices() {
+
+        Random random = new Random();
+
+        double lemonChange = -0.05 + random.nextDouble() * 0.10;
+        double sugarChange = -0.05 + random.nextDouble() * 0.10;
+
+        lemonPrice = lemonPrice * (1 + lemonChange);
+        sugarPrice = sugarPrice * (1 + sugarChange);
+    }
+    //^^^^^^^
 
 }
