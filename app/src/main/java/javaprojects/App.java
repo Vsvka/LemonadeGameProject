@@ -11,6 +11,9 @@ public class App {
         Scanner scanner = new Scanner(System.in);
         LemonadeGame game = new LemonadeGame();
 
+        //Portfolio 3: Score History addon
+        ScoreHistory scoreHistory = new ScoreHistory("scores.txt");
+
         boolean running = true;
         int day = 1;
 
@@ -23,15 +26,39 @@ public class App {
             System.out.println("\n~~~~~ DAY " + day + " ~~~~~");
 
             //Portfolio 2:Rent addon
-            System.out.println("Daily rent: $20.00");
+            System.out.printf("Daily rent: $%.2f%n", game.getDailyRent());
 
             if (!game.payRent()) {
                 System.out.println("\nGame over! You made it to day " + day + " before going bankrupt!");
+
+                if (scoreHistory.saveScore(day)) {
+                    System.out.println("Your score has been saved!");
+                } else {
+                    System.out.println("Unable to save your score.");
+                
+                }
+
                 running = false;
                 break;
             }
 
             System.out.println("Rent paid!");
+
+            //Portfolio 3:RACOONS
+            int lemonsBefore = game.getLemons();
+            int sugarBefore = game.getSugar();
+
+            game.raccoonAttack();
+
+            int lemonsStolen = lemonsBefore - game.getLemons();
+            int sugarStolen = sugarBefore - game.getSugar();
+
+            if (lemonsStolen > 0 || sugarStolen > 0) {
+                System.out.println("\nRaccoons attacked your lemonade stand!");
+                System.out.println("Lemons stolen: " + lemonsStolen);
+                System.out.println("Sugar stolen: " + sugarStolen);
+            }
+            //^^^^
             System.out.printf("Current money: $%.2f%n", game.getMoney());
             System.out.printf("Net worth: $%.2f%n", game.getNetWorth());
 
@@ -75,6 +102,8 @@ public class App {
                 System.out.println("7.Make lemonade");
                 System.out.println("8.Start selling");
                 System.out.println("9.Exit the Lemonade Stand");
+                System.out.printf("10.Buy raccoon defense system ($%.2f)%n", game.getDefensePrice());
+                System.out.printf("11.Upgrade shop ($%.2f)%n", game.getUpgradePrice());
                 System.out.print("Enter a corresponding number: ");
 
                 if (!scanner.hasNextInt()) {
@@ -226,8 +255,34 @@ public class App {
                         preparing = false;
                         System.out.println("Thanks for playing my game!");
 
-                } else {
+                } else if (choice == 10) {
 
+                    // Portfolio 3:RACOONS
+                    if (game.hasRaccoonDefense()) {
+                        System.out.println("You already own a defense system!");
+                    } else if (game.buyRaccoonDefense()) {
+                        System.out.println("Raccoon defense system purchased!");
+                        System.out.println("Racoons are not going to bother you now :D!");
+                    } else {
+                        System.out.println("Not enough money to purchase the defense system.");
+                    }
+
+                } else if (choice == 11) {
+
+                    // Portfolio 3: Upgraded Shop
+                    if (game.isShopUpgraded()) {
+                        System.out.println("Your shop is already upgraded!");
+                    } else if (game.upgradeShop()) {
+                        System.out.println("Shop successfully upgraded!");
+                        System.out.println("Ingredient prices reduced by 20%!");
+                        System.out.println("Customer count increased by 50%!");
+                        System.out.println("Daily rent increased to $30.00!");
+                    } else {
+                        System.out.println("Not enough money to upgrade your shop.");
+                    }
+                
+                
+                } else {
                     System.out.println("Invalid option. Try again.");
                 }
             }

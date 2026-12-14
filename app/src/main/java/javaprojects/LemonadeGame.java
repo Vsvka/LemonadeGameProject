@@ -21,6 +21,17 @@ public class LemonadeGame {
     //Portfolio 2:SupplyNDemand
     private static final double maxPrice = 10.0;
 
+    //Portfolio 3:RACOONS
+    private static final double defensePrice = 25.0;
+    private boolean raccoonDefense = false;
+
+    //Portfolio 3:Shop Upgrade
+    private boolean shopUpgraded = false;
+    private static final double upgradePrice = 50.0;
+    private static final double ingredientDiscount = 0.20;
+    private static final double customerMultiplier = 1.5;
+    private static final double upgradedRent = 30.0;
+
     public LemonadeGame() {
         money = 100.0;
         lemons = 0;
@@ -60,12 +71,22 @@ public class LemonadeGame {
         return customerCount;
     }
 
-    //Portfolio 2: Fluctuating Prices
+    //Portfolio 2: Fluctuating Prices & Portfolio 3:SHop Upgrade
     public double getLemonPrice() {
+
+        if (shopUpgraded) {
+            return lemonPrice * (1 - ingredientDiscount);
+        }
+
         return lemonPrice;
     }
 
     public double getSugarPrice() {
+
+        if (shopUpgraded) {
+            return sugarPrice * (1 - ingredientDiscount);
+        }
+
         return sugarPrice;
     }
     //^^^^^^^
@@ -86,7 +107,7 @@ public class LemonadeGame {
             return false;
         }
 
-        money -= dailyRent;
+        money -= getDailyRent();
 
         if (getNetWorth() < 0) {
             gameOver = true;
@@ -172,6 +193,14 @@ public class LemonadeGame {
         }
         //^^^^^^
 
+        //Portfolio 3:Shop Upgrade
+        if (shopUpgraded) {
+            customerCount = (int) Math.round(
+                customerCount * customerMultiplier
+            );
+        }
+        //^^^^^^
+
         int cupsSold = Math.min(customerCount, lemonadeCups);
 
         money += cupsSold * price;
@@ -185,7 +214,7 @@ public class LemonadeGame {
 
     public boolean buyLemons(int amount) {
 
-        double cost = amount * lemonPrice;
+        double cost = amount * getLemonPrice();
 
         if (amount <= 0 || cost > money) {
             return false;
@@ -199,7 +228,8 @@ public class LemonadeGame {
     }
 
     public boolean buySugar(int amount) {
-        double cost = amount * sugarPrice;
+
+        double cost = amount * getSugarPrice();
 
         if (amount <= 0 || cost > money) {
             return false;
@@ -223,5 +253,68 @@ public class LemonadeGame {
         sugarPrice = sugarPrice * (1 + sugarChange);
     }
     //^^^^^^^
+
+    //Portfolio 3: RACOON
+    public void raccoonAttack() {
+
+        if (!raccoonDefense) {
+            lemons = lemons / 2;
+            sugar = sugar / 2;
+        }
+    }
+
+    public boolean buyRaccoonDefense() {
+
+        if (raccoonDefense || money < defensePrice) {
+            return false;
+        }
+
+        money -= defensePrice;
+        raccoonDefense = true;
+
+        return true;
+    }
+
+    public boolean hasRaccoonDefense() {
+        return raccoonDefense;
+    }
+
+    public double getDefensePrice() {
+        return defensePrice;
+    }
+    //^^^^^
+
+
+
+    //Portfolio 3:Shop Upgrade
+    public boolean upgradeShop() {
+
+        if (shopUpgraded || money < upgradePrice) {
+            return false;
+        }
+
+        money -= upgradePrice;
+        shopUpgraded = true;
+
+        return true;
+    }
+
+    public boolean isShopUpgraded() {
+        return shopUpgraded;
+    }
+
+    public double getUpgradePrice() {
+        return upgradePrice;
+    }
+
+    public double getDailyRent() {
+
+        if (shopUpgraded) {
+            return upgradedRent;
+        }
+
+        return dailyRent;
+    }
+
 
 }

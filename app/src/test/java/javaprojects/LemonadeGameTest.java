@@ -530,4 +530,171 @@ public class LemonadeGameTest {
         
         assertEquals(expectedMoney, game.getMoney(), 0.001);
     }
+
+
+    //Portfolio 3:RACOONS
+    @Test
+    public void testRaccoonAttack() {
+
+        LemonadeGame game = new LemonadeGame();
+        game.buyLemons(10);
+        game.buySugar(20);
+        game.raccoonAttack();
+
+        assertEquals(5, game.getLemons());
+        assertEquals(10, game.getSugar());
+    }
+
+    @Test
+    public void testRaccoonAttackOddAmounts() {
+
+        LemonadeGame game = new LemonadeGame();
+        game.buyLemons(7);
+        game.buySugar(9);
+        game.raccoonAttack();
+
+        assertEquals(3, game.getLemons());
+        assertEquals(4, game.getSugar());
+    }
+
+    @Test
+    public void testRaccoonAttackEmptyInventory() {
+
+        LemonadeGame game = new LemonadeGame();
+        game.raccoonAttack();
+
+        assertEquals(0, game.getLemons());
+        assertEquals(0, game.getSugar());
+    }
+
+    @Test
+    public void testBuyRaccoonDefense() {
+
+        LemonadeGame game = new LemonadeGame();
+
+        assertFalse(game.hasRaccoonDefense());
+        assertTrue(game.buyRaccoonDefense());
+        assertTrue(game.hasRaccoonDefense());
+        assertEquals(75.0, game.getMoney(), 0.001);
+    }
+
+    @Test
+    public void testDuplicateRaccoonDefense() {
+
+        LemonadeGame game = new LemonadeGame();
+
+        assertTrue(game.buyRaccoonDefense());
+        assertFalse(game.buyRaccoonDefense());
+        assertEquals(75.0, game.getMoney(), 0.001);
+    }
+
+    @Test
+    public void testNotEnoughMoneyForDefense() {
+
+        LemonadeGame game = new LemonadeGame();
+        game.buyLemons(80);
+
+        assertFalse(game.buyRaccoonDefense());
+        assertFalse(game.hasRaccoonDefense());
+        assertEquals(20.0, game.getMoney(), 0.001);
+    }
+
+    @Test
+    public void testProtectedInventory() {
+
+        LemonadeGame game = new LemonadeGame();
+
+        game.buyLemons(10);
+        game.buySugar(20);
+        assertTrue(game.buyRaccoonDefense());
+        game.raccoonAttack();
+        game.raccoonAttack();
+
+        assertEquals(10, game.getLemons());
+        assertEquals(20, game.getSugar());
+    }
+
+    //Portfolio 3:Shop Upgrade
+    @Test
+    public void testUpgradeShop() {
+
+        LemonadeGame game = new LemonadeGame();
+
+        assertFalse(game.isShopUpgraded());
+        assertTrue(game.upgradeShop());
+        assertTrue(game.isShopUpgraded());
+        assertEquals(50.0, game.getMoney(), 0.001);
+    }
+
+    @Test
+    public void testDuplicateUpgrade() {
+
+        LemonadeGame game = new LemonadeGame();
+
+        assertTrue(game.upgradeShop());
+        assertFalse(game.upgradeShop());
+        assertEquals(50.0, game.getMoney(), 0.001);
+    }
+
+    @Test
+    public void testNotEnoughMoneyForUpgrade() {
+
+        LemonadeGame game = new LemonadeGame();
+        game.buyLemons(60);
+
+        assertFalse(game.upgradeShop());
+        assertFalse(game.isShopUpgraded());
+        assertEquals(40.0, game.getMoney(), 0.001);
+    }
+
+    @Test
+    public void testUpgradedIngredientPrices() {
+
+        LemonadeGame game = new LemonadeGame();
+        game.upgradeShop();
+
+        assertEquals(0.80, game.getLemonPrice(), 0.001);
+        assertEquals(0.40, game.getSugarPrice(), 0.001);
+    }
+
+    @Test
+    public void testDiscountedPurchases() {
+
+        LemonadeGame game = new LemonadeGame();
+        game.upgradeShop();
+
+        assertTrue(game.buyLemons(10));
+        assertTrue(game.buySugar(10));
+
+        assertEquals(38.0, game.getMoney(), 0.001);
+        assertEquals(10, game.getLemons());
+        assertEquals(10, game.getSugar());
+    }
+
+    @Test
+    public void testUpgradedRent() {
+
+        LemonadeGame game = new LemonadeGame();
+        assertEquals(20.0, game.getDailyRent(), 0.001);
+        game.upgradeShop();
+
+        assertEquals(30.0, game.getDailyRent(), 0.001);
+        assertTrue(game.payRent());
+        assertEquals(20.0, game.getMoney(), 0.001);
+    }
+
+    @Test
+    public void testUpgradedCustomerCount() {
+        
+        LemonadeGame game = new LemonadeGame();
+
+        game.upgradeShop();
+        game.setPrice(0.0);
+        game.makeLemonade(10);
+
+        int cupsSold = game.sellLemonade();
+
+        assertEquals(120, game.getCustomerCount());
+        assertEquals(80, cupsSold);
+    }
 }
